@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Freight & Logistics Performance Scorecard</title>
+<meta name="claude:search" content="A one-page freight and logistics performance scorecard built from a PostgreSQL analysis of 115 shipments across six UK depots, Jan to Mar 2025. It shows headline KPIs, delivery rate by depot, revenue by region and vehicle type, monthly volume, top shipments, exceptions and data-cleaning notes. Similar to an operations dashboard or SQL portfolio report.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#12202f;--mute:#5b6b7c;--line:#e2e8ef;--accent:#0f6fbd;--good:#1c8a5a;--warn:#c9741a;--bad:#c23b3b;--bar:#d7e6f5;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1720;--card:#17212d;--ink:#e8eef5;--mute:#9aabbc;--line:#263444;--accent:#4aa3ea;--good:#3fc08a;--warn:#e8963f;--bad:#ea6b6b;--bar:#223447}}
+:root[data-theme="dark"]{--bg:#0f1720;--card:#17212d;--ink:#e8eef5;--mute:#9aabbc;--line:#263444;--accent:#4aa3ea;--good:#3fc08a;--warn:#e8963f;--bad:#ea6b6b;--bar:#223447}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;line-height:1.45}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 18px 48px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:flex-end;border-bottom:3px solid var(--accent);padding-bottom:14px;margin-bottom:20px}
+h1{font-size:26px;margin:0}
+.sub{color:var(--mute);font-size:14px}
+h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.kpi .v{font-size:26px;font-weight:700}
+.kpi .l{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.kpi .n{font-size:12px;color:var(--mute);margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:16px}
+.row{display:grid;grid-template-columns:120px 1fr 78px;gap:10px;align-items:center;font-size:13px;margin:8px 0}
+.track{background:var(--bar);border-radius:6px;height:14px;overflow:hidden}
+.fill{height:100%;background:var(--accent);border-radius:6px}
+.fill.good{background:var(--good)}
+.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-weight:600;font-size:12px}
+td.r,th.r{text-align:right}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;background:var(--bar)}
+.pill.delivered{color:var(--good)}.pill.delayed{color:var(--bad)}.pill.in_transit{color:var(--warn)}
+ul{margin:0;padding-left:18px;font-size:14px}li{margin:6px 0}
+.foot{color:var(--mute);font-size:12px;margin-top:20px}
+@media print{body{background:#fff}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div><h1>Freight &amp; Logistics Performance Scorecard</h1>
+<div class="sub">Six UK depots · Shipments dispatched 6 Jan – 28 Mar 2025 · Source: PostgreSQL <code>shipments</code> table (cleaned)</div></div>
+<div class="sub">Prepared by Tobenna Okeke</div>
+</header>
+
+<div class="kpis">
+<div class="card kpi"><div class="l">Shipments</div><div class="v">115</div><div class="n">after de-duplication</div></div>
+<div class="card kpi"><div class="l">Total revenue</div><div class="v">£104,540</div><div class="n">sum of cost</div></div>
+<div class="card kpi"><div class="l">Avg cost</div><div class="v">£909.04</div><div class="n">range £140 – £1,700</div></div>
+<div class="card kpi"><div class="l">Delivery rate</div><div class="v">80.9%</div><div class="n">93 of 115 delivered</div></div>
+<div class="card kpi"><div class="l">Open exceptions</div><div class="v">19</div><div class="n">delayed, in transit, pending</div></div>
+</div>
+
+<div class="grid">
+<div class="card"><h2>Delivery rate by depot</h2>
+<div class="row"><span>Bristol Hub</span><div class="track"><div class="fill good" style="width:84%"></div></div><span class="num">84.0%</span></div>
+<div class="row"><span>Cardiff Depot</span><div class="track"><div class="fill" style="width:80%"></div></div><span class="num">80.0%</span></div>
+<div class="row"><span>Glasgow Terminal</span><div class="track"><div class="fill" style="width:80%"></div></div><span class="num">80.0%</span></div>
+<div class="row"><span>Birmingham Centre</span><div class="track"><div class="fill" style="width:80%"></div></div><span class="num">80.0%</span></div>
+<div class="row"><span>Leeds Depot</span><div class="track"><div class="fill" style="width:80%"></div></div><span class="num">80.0%</span></div>
+<div class="row"><span>Norwich Hub</span><div class="track"><div class="fill" style="width:80%"></div></div><span class="num">80.0%</span></div>
+</div>
+
+<div class="card"><h2>Revenue by region</h2>
+<div class="row"><span>South West</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="num">£27,270</span></div>
+<div class="row"><span>Scotland</span><div class="track"><div class="fill" style="width:75%"></div></div><span class="num">£20,520</span></div>
+<div class="row"><span>Wales</span><div class="track"><div class="fill" style="width:67%"></div></div><span class="num">£18,270</span></div>
+<div class="row"><span>Yorkshire</span><div class="track"><div class="fill" style="width:65%"></div></div><span class="num">£17,770</span></div>
+<div class="row"><span>Midlands</span><div class="track"><div class="fill" style="width:55%"></div></div><span class="num">£15,020</span></div>
+<div class="row"><span>East Anglia</span><div class="track"><div class="fill" style="width:21%"></div></div><span class="num">£5,690</span></div>
+</div>
+</div>
+
+<div class="grid">
+<div class="card"><h2>Vehicle type</h2>
+<div class="scroll"><table>
+<tr><th>Type</th><th class="r">Shipments</th><th class="r">Revenue</th><th class="r">Avg cost</th><th class="r">Avg kg</th></tr>
+<tr><td>Lorry</td><td class="r">63</td><td class="r">£80,710</td><td class="r">£1,281.11</td><td class="r">20,500</td></tr>
+<tr><td>Truck</td><td class="r">36</td><td class="r">£20,990</td><td class="r">£583.06</td><td class="r">9,006</td></tr>
+<tr><td>Van</td><td class="r">16</td><td class="r">£2,840</td><td class="r">£177.50</td><td class="r">978</td></tr>
+</table></div></div>
+
+<div class="card"><h2>Monthly shipment volume</h2>
+<div class="row"><span>January</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="num">44</span></div>
+<div class="row"><span>February</span><div class="track"><div class="fill" style="width:93%"></div></div><span class="num">41</span></div>
+<div class="row"><span>March*</span><div class="track"><div class="fill" style="width:68%"></div></div><span class="num">30</span></div>
+<div class="sub">*Data runs to 28 March.</div></div>
+</div>
+
+<div class="grid">
+<div class="card"><h2>Top 10 highest-value shipments</h2>
+<div class="scroll"><table>
+<tr><th>Tracking code</th><th>Depot</th><th class="r">Cost</th><th>Status</th></tr>
+<tr><td>ORN-2025-0015</td><td>Bristol Hub</td><td class="r">£1,700</td><td><span class="pill delivered">delivered</span></td></tr>
+<tr><td>ORN-2025-0063</td><td>Glasgow Terminal</td><td class="r">£1,700</td><td><span class="pill delivered">delivered</span></td></tr>
+<tr><td>ORN-2025-0044</td><td>Leeds Depot</td><td class="r">£1,650</td><td><span class="pill delayed">delayed</span></td></tr>
+<tr><td>ORN-2025-0006</td><td>Bristol Hub</td><td class="r">£1,620</td><td><span class="pill delivered">delivered</span></td></tr>
+<tr><td>ORN-2025-0057</td><td>Glasgow Terminal</td><td class="r">£1,620</td><td><span class="pill delivered">delivered</span></td></tr>
+<tr><td>ORN-2025-0023</td><td>Bristol Hub</td><td class="r">£1,600</td><td><span class="pill delivered">delivered</span></td></tr>
+<tr><td>ORN-2025-0033</td><td>Leeds Depot</td><td class="r">£1,580</td><td><span class="pill in_transit">in_transit</span></td></tr>
+<tr><td>ORN-2025-0013</td><td>Bristol Hub</td><td class="r">£1,550</td><td><span class="pill delivered">delivered</span></td></tr>
+<tr><td>ORN-2025-0103</td><td>Cardiff Depot</td><td class="r">£1,550</td><td><span class="pill delivered">delivered</span></td></tr>
+<tr><td>ORN-2025-0053</td><td>Glasgow Terminal</td><td class="r">£1,520</td><td><span class="pill delivered">delivered</span></td></tr>
+</table></div></div>
+
+<div class="card"><h2>Exceptions: delayed, in transit, pending</h2>
+<div class="scroll"><table>
+<tr><th>Depot</th><th>Vehicle</th><th>Region</th><th class="r">Count</th></tr>
+<tr><td>Leeds Depot</td><td>lorry</td><td>Yorkshire</td><td class="r"><b>4</b></td></tr>
+<tr><td>Birmingham Centre</td><td>lorry</td><td>Midlands</td><td class="r">3</td></tr>
+<tr><td>Glasgow Terminal</td><td>lorry</td><td>Scotland</td><td class="r">3</td></tr>
+<tr><td>Cardiff Depot</td><td>truck</td><td>Wales</td><td class="r">2</td></tr>
+<tr><td>Norwich Hub</td><td>truck</td><td>East Anglia</td><td class="r">2</td></tr>
+<tr><td>Bristol Hub</td><td>truck</td><td>South West</td><td class="r">2</td></tr>
+<tr><td>Cardiff Depot</td><td>lorry</td><td>Wales</td><td class="r">1</td></tr>
+<tr><td>Birmingham Centre</td><td>van</td><td>Midlands</td><td class="r">1</td></tr>
+<tr><td>Bristol Hub</td><td>lorry</td><td>South West</td><td class="r">1</td></tr>
+</table></div></div>
+</div>
+
+<div class="grid">
+<div class="card"><h2>Key insights</h2>
+<ul>
+<li><b>Lorries drive the money:</b> 55% of shipments but 77% of revenue (£80.7k of £104.5k).</li>
+<li><b>South West leads</b> with 26% of revenue and the highest average cost (£1,091). East Anglia is smallest at 5%.</li>
+<li><b>Delivery performance is flat:</b> five of six depots sit at exactly 80%; Bristol is best at 84%.</li>
+<li><b>Leeds lorries are the top exception hotspot</b> (4 open cases).</li>
+<li><b>Volume fell from 44 in January to 30 in March</b> (March runs to the 28th).</li>
+</ul></div>
+
+<div class="card"><h2>Data quality &amp; cleaning</h2>
+<ul>
+<li>120 raw rows reduced to <b>115</b>: 5 duplicate tracking codes from the system migration removed (kept the earliest record).</li>
+<li><b>4</b> shipments marked delivered with no delivery date reset to <code>in_transit</code>.</li>
+<li><b>3</b> shipments marked in transit but with a delivery date corrected to <code>delivered</code>.</li>
+<li>Note: the exceptions table groups pending shipments (late-March dispatches) with true delays. 3 cancelled shipments are outside it.</li>
+</ul></div>
+</div>
+
+<div class="card"><h2>Recommendations</h2>
+<ul>
+<li>Review Leeds lorry lanes, including the M62 breakdown case, and agree a contingency route.</li>
+<li>Add a rule that delivered status requires a delivery date, and a unique constraint on <code>tracking_code</code>.</li>
+<li>Investigate the March volume drop and whether East Anglia can grow beyond 10 shipments.</li>
+<li>Protect lorry capacity on high-value lanes (Bristol–London, Glasgow–Aberdeen).</li>
+</ul></div>
+
+<div class="foot">Built with PostgreSQL (pgAdmin). Queries: status and depot counts, delivery rate by depot, revenue by region and vehicle type, top-10 shipments, daily and monthly trend, exception pattern.</div>
+</div>
+</body>
+</html>
